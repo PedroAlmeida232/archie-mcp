@@ -1,0 +1,1 @@
+# whygate-mcp
