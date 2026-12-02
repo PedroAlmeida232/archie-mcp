@@ -1,0 +1,24 @@
+{
+  "name": "archie-mcp",
+  "version": "0.0.1",
+  "description": "Servidor MCP que faz o agente parar nas decisões importantes, mostrar trade-offs e perguntar por que você escolheu.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": { "archie-mcp": "dist/index.js" },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
