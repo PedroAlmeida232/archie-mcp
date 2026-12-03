@@ -10,4 +10,17 @@ describe("Opcao", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("aceita uma opção válida e mantém id, título e descrição", () => {
+    const opcao = {
+      id: "a",
+      titulo: "Arquivo JSON",
+      descricao: "Guardar as decisões em um arquivo JSON",
+    };
+
+    const resultado = OpcaoSchema.safeParse(opcao);
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data).toEqual(opcao);
+  });
 });
