@@ -1,0 +1,13 @@
+import { describe, it, expect } from "vitest";
+import { OpcaoSchema } from "../../src/core/opcao.js";
+
+describe("Opcao", () => {
+  it("rejeita uma opção sem título", () => {
+    const resultado = OpcaoSchema.safeParse({
+      id: "a",
+      descricao: "Guardar as decisões em um arquivo JSON",
+    });
+
+    expect(resultado.success).toBe(false);
+  });
+});
