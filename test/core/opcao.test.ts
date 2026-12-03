@@ -23,4 +23,13 @@ describe("Opcao", () => {
     expect(resultado.success).toBe(true);
     expect(resultado.data).toEqual(opcao);
   });
+
+  it("aceita uma opção sem descrição", () => {
+    const opcao = { id: "b", titulo: "SQLite" };
+
+    const resultado = OpcaoSchema.safeParse(opcao);
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data).toEqual(opcao);
+  });
 });
