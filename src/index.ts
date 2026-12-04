@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Ponto de entrada do servidor MCP. Quando executado, conversa com o agente por stdio.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
