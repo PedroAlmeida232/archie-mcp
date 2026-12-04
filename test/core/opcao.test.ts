@@ -32,4 +32,12 @@ describe("Opcao", () => {
     expect(resultado.success).toBe(true);
     expect(resultado.data).toEqual(opcao);
   });
+
+  it("rejeita uma opção com título vazio ou só com espaços", () => {
+    const vazio = OpcaoSchema.safeParse({ id: "c", titulo: "" });
+    const emBranco = OpcaoSchema.safeParse({ id: "c", titulo: "   " });
+
+    expect(vazio.success).toBe(false);
+    expect(emBranco.success).toBe(false);
+  });
 });
