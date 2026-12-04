@@ -35,4 +35,20 @@ describe("TradeOff", () => {
       desvantagens: ["Exige gerenciar migrações"],
     });
   });
+
+  it("rejeita vantagem ou desvantagem vazia ou só com espaços", () => {
+    const contraVazio = TradeOffSchema.safeParse({
+      opcaoId: "a",
+      vantagens: ["Fácil de ler e versionar"],
+      desvantagens: [""],
+    });
+    const vantagemEmBranco = TradeOffSchema.safeParse({
+      opcaoId: "a",
+      vantagens: ["   "],
+      desvantagens: ["Consultas com filtro são manuais"],
+    });
+
+    expect(contraVazio.success).toBe(false);
+    expect(vantagemEmBranco.success).toBe(false);
+  });
 });
