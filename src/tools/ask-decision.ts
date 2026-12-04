@@ -13,6 +13,12 @@ type Dependencias = {
   hoje: () => string;
 };
 
+const CABECALHOS_PAGINA = {
+  "content-type": "text/html; charset=utf-8",
+  "content-security-policy":
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+};
+
 type Resultado = { tipo: "decidida"; resposta: Resposta } | { tipo: "nao_sei" };
 
 export function registrarAskDecision(
@@ -69,7 +75,7 @@ function tratarPagina(decisao: Decisao, resolver: (r: Resultado) => void): Trata
 
   return async (req, res) => {
     if (req.method !== "POST") {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.writeHead(200, CABECALHOS_PAGINA);
       res.end(paginaDecisao(decisao));
       return;
     }
@@ -88,7 +94,7 @@ function tratarPagina(decisao: Decisao, resolver: (r: Resultado) => void): Trata
       motivo: campos.get("motivo"),
     });
     if (!valida.success) {
-      res.writeHead(400, { "content-type": "text/html; charset=utf-8" });
+      res.writeHead(400, CABECALHOS_PAGINA);
       res.end(paginaDecisao(decisao, { erro: "Escolha uma opção e escreva o porquê." }));
       return;
     }

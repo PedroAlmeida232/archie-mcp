@@ -131,4 +131,28 @@ describe("ask_decision de ponta a ponta", () => {
 
     await cliente.close();
   });
+
+  it("serve a página com uma política que bloqueia scripts", async () => {
+    let pessoa: Promise<string | null> | undefined;
+    const cliente = await conectar({
+      pastaDecisoes: await pastaTemporaria(),
+      hoje: () => "2026-12-04",
+      abrirNavegador: (url) => {
+        pessoa = (async () => {
+          const pagina = await fetch(url);
+          await enviar(url, { acao: "nao_sei" });
+          return pagina.headers.get("content-security-policy");
+        })();
+      },
+    });
+
+    await cliente.callTool({ name: "ask_decision", arguments: decisaoValida() });
+    const politica = await pessoa!;
+
+    expect(politica).toContain("default-src 'none'");
+    expect(politica).toContain("form-action 'self'");
+    expect(politica).not.toContain("script-src");
+
+    await cliente.close();
+  });
 });
