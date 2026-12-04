@@ -44,4 +44,17 @@ describe("Resposta", () => {
     expect(vazio.success).toBe(false);
     expect(emBranco.success).toBe(false);
   });
+
+  it("aceita uma resposta válida e mantém a opção escolhida e o motivo", () => {
+    const RespostaSchema = criarRespostaSchema(decisao);
+    const resposta = {
+      opcaoId: "a",
+      motivo: "Quero revisar as decisões no git junto com o código",
+    };
+
+    const resultado = RespostaSchema.safeParse(resposta);
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data).toEqual(resposta);
+  });
 });
