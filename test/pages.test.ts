@@ -43,4 +43,23 @@ describe("Página da decisão", () => {
     expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; veja");
     expect(html).toContain("&lt;b&gt;JSON&lt;/b&gt;");
   });
+
+  it("tem um formulário com a escolha, a justificativa obrigatória e o botão não sei", () => {
+    const decisao = decisaoValida();
+
+    const html = paginaDecisao(decisao, { acao: "/responder?id=123&token=abc" });
+
+    expect(html).toContain('<form method="post" action="/responder?id=123&amp;token=abc">');
+    for (const opcao of decisao.opcoes) {
+      expect(html).toMatch(
+        new RegExp(`<input type="radio" name="opcaoId" value="${opcao.id}" required>`),
+      );
+    }
+    expect(html).not.toContain("checked");
+    expect(html).toMatch(/<textarea name="motivo" required>/);
+    expect(html).toMatch(/<button type="submit" name="acao" value="decidir">/);
+    expect(html).toMatch(
+      /<button type="submit" name="acao" value="nao_sei" formnovalidate>Não sei<\/button>/,
+    );
+  });
 });
