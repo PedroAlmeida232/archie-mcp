@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gerarAdr } from "../src/adr.js";
+import { gerarAdr, nomeDoArquivo } from "../src/adr.js";
 import { decisaoValida } from "./fixtures.js";
 
 describe("ADR", () => {
@@ -39,5 +39,14 @@ Vou precisar filtrar por data.
 
 - Arquivo binário, ruim de revisar no git
 `);
+  });
+
+  it("monta o nome do arquivo com o número e o título sem acentos nem pontuação", () => {
+    expect(nomeDoArquivo(1, "Onde guardar as decisões?")).toBe(
+      "0001-onde-guardar-as-decisoes.md",
+    );
+    expect(nomeDoArquivo(12, "  Usar PostgreSQL / MongoDB: qual?  ")).toBe(
+      "0012-usar-postgresql-mongodb-qual.md",
+    );
   });
 });

@@ -53,3 +53,13 @@ ${resposta.motivo}
 ${contrasEscolhida.map((c) => `- ${c}`).join("\n")}
 `;
 }
+
+export function nomeDoArquivo(numero: number, titulo: string): string {
+  const slug = titulo
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${String(numero).padStart(4, "0")}-${slug}.md`;
+}
