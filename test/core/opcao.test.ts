@@ -40,4 +40,12 @@ describe("Opcao", () => {
     expect(vazio.success).toBe(false);
     expect(emBranco.success).toBe(false);
   });
+
+  it("rejeita uma opção com id vazio ou só com espaços", () => {
+    const vazio = OpcaoSchema.safeParse({ id: "", titulo: "SQLite" });
+    const emBranco = OpcaoSchema.safeParse({ id: "  ", titulo: "SQLite" });
+
+    expect(vazio.success).toBe(false);
+    expect(emBranco.success).toBe(false);
+  });
 });
