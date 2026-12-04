@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -70,6 +70,30 @@ describe("ask_decision de ponta a ponta", () => {
       adr,
     });
     expect(await readFile(adr, "utf8")).toContain("Vou precisar filtrar por data.");
+
+    await cliente.close();
+  });
+
+  it("não sei devolve needs_explanation e não grava ADR", async () => {
+    const pasta = await pastaTemporaria();
+    let pessoa: Promise<number> | undefined;
+    const cliente = await conectar({
+      pastaDecisoes: pasta,
+      hoje: () => "2026-12-04",
+      abrirNavegador: (url) => {
+        pessoa = enviar(url, { acao: "nao_sei" }).then((r) => r.status);
+      },
+    });
+
+    const resultado = await cliente.callTool({
+      name: "ask_decision",
+      arguments: decisaoValida(),
+    });
+
+    expect(await pessoa).toBe(200);
+    expect(resultado.isError).toBeFalsy();
+    expect(JSON.parse(textoDe(resultado))).toEqual({ status: "needs_explanation" });
+    await expect(readdir(pasta)).rejects.toThrow();
 
     await cliente.close();
   });

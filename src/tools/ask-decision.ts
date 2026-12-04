@@ -13,7 +13,7 @@ type Dependencias = {
   hoje: () => string;
 };
 
-type Resultado = { tipo: "decidida"; resposta: Resposta };
+type Resultado = { tipo: "decidida"; resposta: Resposta } | { tipo: "nao_sei" };
 
 export function registrarAskDecision(
   servidor: McpServer,
@@ -38,6 +38,14 @@ export function registrarAskDecision(
 
       const resultado = await resposta;
       await web.fechar();
+
+      if (resultado.tipo === "nao_sei") {
+        return {
+          content: [
+            { type: "text", text: JSON.stringify({ status: "needs_explanation" }) },
+          ],
+        };
+      }
 
       const adr = await gravarAdr(pastaDecisoes, {
         data: hoje(),
@@ -67,6 +75,14 @@ function tratarPagina(decisao: Decisao, resolver: (r: Resultado) => void): Trata
     }
 
     const campos = new URLSearchParams(await lerCorpo(req));
+    if (campos.get("acao") === "nao_sei") {
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+      res.end("O agente vai preparar uma explicação. Pode fechar esta página.", () =>
+        resolver({ tipo: "nao_sei" }),
+      );
+      return;
+    }
+
     const valida = RespostaSchema.safeParse({
       opcaoId: campos.get("opcaoId"),
       motivo: campos.get("motivo"),
