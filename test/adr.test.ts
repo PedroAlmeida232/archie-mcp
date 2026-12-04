@@ -1,0 +1,43 @@
+import { describe, it, expect } from "vitest";
+import { gerarAdr } from "../src/adr.js";
+import { decisaoValida } from "./fixtures.js";
+
+describe("ADR", () => {
+  it("gera o markdown no formato do README a partir da decisão e da resposta", () => {
+    const markdown = gerarAdr({
+      numero: 1,
+      data: "2026-12-04",
+      decisao: decisaoValida(),
+      resposta: { opcaoId: "b", motivo: "Vou precisar filtrar por data." },
+    });
+
+    expect(markdown).toBe(`# 0001. Onde guardar as decisões?
+
+Data: 2026-12-04
+Status: Aceita
+
+## Contexto
+
+O servidor precisa guardar as decisões tomadas em cada projeto.
+
+## Opções consideradas
+
+- Arquivo JSON: Fácil de ler e versionar; Consultas com filtro são manuais.
+- SQLite: Consultas com SQL; Arquivo binário, ruim de revisar no git.
+
+## Decisão
+
+SQLite. Recomendação do agente: Arquivo JSON.
+
+## Justificativa
+
+Pergunta de reflexão: O que acontece se o volume de decisões crescer 10x?
+
+Vou precisar filtrar por data.
+
+## Consequências
+
+- Arquivo binário, ruim de revisar no git
+`);
+  });
+});
