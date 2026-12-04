@@ -14,4 +14,18 @@ describe("Decisões pendentes", () => {
       motivo: "Quero revisar no git",
     });
   });
+
+  it("resolver uma decisão inexistente ou já resolvida dá erro", () => {
+    const store = criarStore();
+    const { id } = store.criar(decisaoValida());
+    const resposta = { opcaoId: "a", motivo: "Quero revisar no git" };
+
+    expect(() => store.resolver("nao-existe", resposta)).toThrow(
+      "decisão pendente não encontrada",
+    );
+    store.resolver(id, resposta);
+    expect(() => store.resolver(id, resposta)).toThrow(
+      "decisão pendente não encontrada",
+    );
+  });
 });

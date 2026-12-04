@@ -20,7 +20,12 @@ export function criarStore() {
     },
 
     resolver(id: string, resposta: Resposta): void {
-      pendentes.get(id)?.responder(resposta);
+      const pendente = pendentes.get(id);
+      if (!pendente) {
+        throw new Error(`decisão pendente não encontrada: ${id}`);
+      }
+      pendentes.delete(id);
+      pendente.responder(resposta);
     },
   };
 }
