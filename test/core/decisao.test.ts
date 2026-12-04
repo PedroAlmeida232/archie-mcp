@@ -83,4 +83,21 @@ describe("Decisao", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("reconhece o trade-off cujo opcaoId tem espaços nas pontas", () => {
+    const resultado = DecisaoSchema.safeParse({
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite" },
+      ],
+      tradeoffs: [
+        { opcaoId: " a ", desvantagens: ["Consultas com filtro são manuais"] },
+        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
+      ],
+    });
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.tradeoffs[0]?.opcaoId).toBe("a");
+  });
 });

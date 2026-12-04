@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const TradeOffSchema = z
   .object({
-    opcaoId: z.string(),
+    opcaoId: z.string().trim().min(1),
     vantagens: z.array(z.string().trim().min(1)).default([]),
     desvantagens: z.array(z.string().trim().min(1)).default([]),
   })
