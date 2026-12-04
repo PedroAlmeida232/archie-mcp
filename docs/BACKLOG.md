@@ -4,7 +4,7 @@ Detalha os marcos M1 a M7 do plano do bot do Instagram (PR #2, `docs/PLANO-BOT-I
 
 **Como ler:** cada tarefa (`Tnn`) vira **um ciclo** do fluxo `.handoff/` (um teste, depois o código mínimo, depois a revisão). O campo "Teste" é o comportamento que o teste deve descrever. Estimativa: P (até 1h), M (até meio dia), G (até 1 dia).
 
-**Status:** M1 e M2 estão firmes. M3 a M7 são **provisórios** até as decisões em aberto do plano serem respondidas (usuários do bot, JSON ou SQLite, hospedagem, comandos livres).
+**Status:** M1 concluído e M2 reescrito para seguir o README (ver a nota no M2). M3 a M7 são **provisórios** até as decisões em aberto do plano serem respondidas (usuários do bot, JSON ou SQLite, hospedagem, comandos livres).
 
 ## M1: Núcleo de decisões (`src/core`)
 
@@ -17,15 +17,26 @@ Detalha os marcos M1 a M7 do plano do bot do Instagram (PR #2, `docs/PLANO-BOT-I
 | T05 | Tipo `Resposta` (opção escolhida + motivo) | rejeita resposta com opção inexistente na decisão | T03 | M |
 | T06 | Serialização para JSON e leitura de volta | decisão salva e relida é igual à original | T03 | P |
 
-## M2: Ferramentas MCP (`src/index.ts`, `src/tools`)
+## M2: Ferramentas MCP do README (`src/index.ts`, `src/server.ts`, `src/tools`)
 
-| ID | Tarefa | Teste | Depende | Est. |
-|---|---|---|---|---|
-| T07 | Subir o servidor MCP via stdio | cliente de teste conecta e lista as ferramentas | M1 | M |
-| T08 | Ferramenta `registrar_decisao` | devolve o id da decisão criada; entrada inválida devolve erro claro | T07, T03 | M |
-| T09 | Ferramenta `perguntar_motivo` | devolve a pergunta "por quê?" para a opção escolhida | T08, T05 | M |
-| T10 | Ferramenta `listar_decisoes` | lista as decisões e se já têm motivo | T08 | P |
-| T11 | Binário `archie-mcp` executável (`dist/index.js`) | `npm run build` gera arquivo com shebang | T07 | P |
+Reescrito em 2026-12-04 para seguir o README (escolha do Pedro): as ferramentas são `ask_decision` e `show_explanation`, com página HTML local e ADR em `docs/decisions/`. Os ids T08 a T11 foram reaproveitados; as tarefas novas usam ids a partir de T36 para não colidir com M3 a M7. A coluna "Ordem" diz a sequência.
+
+| Ordem | ID | Tarefa | Teste | Depende | Est. |
+|---|---|---|---|---|---|
+| 1 | T07 | Subir o servidor MCP via stdio (**concluído**) | cliente de teste conecta e lista as ferramentas | M1 | M |
+| 2 | T08 | Registrar `ask_decision` com validação da entrada | aparece na listagem; menos de 2 opções ou opção sem contra devolve erro claro | T07, M1 | M |
+| 3 | T36 | Entrada completa do `ask_decision` | aceita contexto, prós e contras por opção, recomendação e a pergunta de reflexão | T08 | M |
+| 4 | T37 | Decisões pendentes em memória (`src/store.ts`) | cria pendente, resolve com resposta e quem espera recebe a resposta | M1 | P |
+| 5 | T38 | Servidor HTTP local (`src/web.ts`) | ouve só em `127.0.0.1`, porta aleatória; sem token correto devolve 403 | - | M |
+| 6 | T39 | Página da decisão (`src/pages.ts`) | HTML mostra contexto, opções com prós e contras, recomendação e pergunta | T36 | M |
+| 7 | T40 | Gravação do ADR (`src/adr.ts`) | grava `docs/decisions/NNNN-titulo.md` no formato do README, numerando em sequência | M1 | M |
+| 8 | T09 | `ask_decision` ponta a ponta | página recebe escolha e justificativa, grava o ADR e devolve a decisão; "não sei" devolve `needs_explanation` | T36 a T40 | G |
+| 9 | T10 | `show_explanation` | mostra a explicação junto das opções e espera a decisão | T09 | M |
+| 10 | T11 | Binário `archie-mcp` executável (`dist/index.js`) | `npm run build` gera arquivo com shebang; `npx archie-mcp` sobe por stdio | T07 | P |
+
+## M3 a M7: plano do bot do Instagram, em revisão
+
+Os marcos abaixo vêm do plano do bot (PR #2) e ainda citam ferramentas antigas (`registrar_decisao`, `listar_decisoes`). O README diz que tudo roda na máquina da pessoa, sem site hospedado, o que conflita com o webhook e o deploy. Ficam como estão até a pessoa decidir se o bot continua.
 
 ## M3: Armazenamento (`src/store`), provisório
 
