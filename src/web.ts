@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 
@@ -7,7 +7,16 @@ export type Web = {
   fechar: () => Promise<void>;
 };
 
-export async function iniciarWeb(): Promise<Web> {
+export type Tratador = (
+  req: IncomingMessage,
+  res: ServerResponse,
+) => void | Promise<void>;
+
+export async function iniciarWeb({
+  tratar = (_req, res) => {
+    res.writeHead(200).end();
+  },
+}: { tratar?: Tratador } = {}): Promise<Web> {
   const token = randomBytes(32).toString("hex");
   const servidor = createServer((req, res) => {
     const recebido = new URL(req.url ?? "/", "http://127.0.0.1").searchParams.get("token");
@@ -15,7 +24,10 @@ export async function iniciarWeb(): Promise<Web> {
       res.writeHead(403).end();
       return;
     }
-    res.writeHead(200).end();
+    Promise.resolve(tratar(req, res)).catch(() => {
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    });
   });
 
   await new Promise<void>((pronto) => servidor.listen(0, "127.0.0.1", pronto));
@@ -24,9 +36,10 @@ export async function iniciarWeb(): Promise<Web> {
   return {
     url: `http://127.0.0.1:${port}/?token=${token}`,
     fechar: () =>
-      new Promise<void>((fechado, falhou) =>
-        servidor.close((erro) => (erro ? falhou(erro) : fechado())),
-      ),
+      new Promise<void>((fechado, falhou) => {
+        servidor.close((erro) => (erro ? falhou(erro) : fechado()));
+        servidor.closeAllConnections();
+      }),
   };
 }
 

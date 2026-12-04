@@ -2,18 +2,18 @@ import { randomUUID } from "node:crypto";
 import type { Decisao } from "./core/decisao.js";
 import type { Resposta } from "./core/resposta.js";
 
-type Pendente = {
+type Pendente<R> = {
   decisao: Decisao;
-  responder: (resposta: Resposta) => void;
+  responder: (resposta: R) => void;
 };
 
-export function criarStore() {
-  const pendentes = new Map<string, Pendente>();
+export function criarStore<R = Resposta>() {
+  const pendentes = new Map<string, Pendente<R>>();
 
   return {
-    criar(decisao: Decisao): { id: string; resposta: Promise<Resposta> } {
+    criar(decisao: Decisao): { id: string; resposta: Promise<R> } {
       const id = randomUUID();
-      const resposta = new Promise<Resposta>((responder) => {
+      const resposta = new Promise<R>((responder) => {
         pendentes.set(id, { decisao, responder });
       });
       return { id, resposta };
@@ -23,7 +23,7 @@ export function criarStore() {
       return pendentes.get(id)?.decisao;
     },
 
-    resolver(id: string, resposta: Resposta): void {
+    resolver(id: string, resposta: R): void {
       const pendente = pendentes.get(id);
       if (!pendente) {
         throw new Error(`decisão pendente não encontrada: ${id}`);

@@ -48,4 +48,23 @@ describe("Servidor HTTP local", () => {
       await outro.fechar();
     }
   });
+
+  it("repassa as requisições com token certo para quem trata as rotas", async () => {
+    const recebidas: string[] = [];
+    web = await iniciarWeb({
+      tratar: (req, res) => {
+        recebidas.push(`${req.method} ${new URL(req.url ?? "/", "http://x").pathname}`);
+        res.writeHead(201).end("tratado");
+      },
+    });
+    const semToken = new URL(web.url);
+    semToken.search = "";
+
+    const resposta = await fetch(web.url, { method: "POST", body: "a=1" });
+    await fetch(semToken);
+
+    expect(resposta.status).toBe(201);
+    expect(await resposta.text()).toBe("tratado");
+    expect(recebidas).toEqual(["POST /"]);
+  });
 });
