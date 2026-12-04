@@ -23,7 +23,7 @@ describe("Servidor MCP via stdio", () => {
     const { tools } = await cliente.listTools();
 
     expect(cliente.getServerVersion()?.name).toBe("archie-mcp");
-    expect(tools).toEqual([]);
+    expect(tools.map((t) => t.name)).toContain("ask_decision");
 
     await cliente.close();
   }, 15_000);
