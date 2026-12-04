@@ -21,4 +21,13 @@ describe("Página da decisão", () => {
       }
     }
   });
+
+  it("destaca a opção recomendada pelo agente", () => {
+    const decisao = { ...decisaoValida(), recomendacao: "b" };
+
+    const html = paginaDecisao(decisao);
+
+    expect(html).toContain("Recomendação do agente: SQLite");
+    expect(html).not.toContain("Recomendação do agente: Arquivo JSON");
+  });
 });

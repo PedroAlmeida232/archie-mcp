@@ -1,6 +1,7 @@
 import type { Decisao } from "./core/decisao.js";
 
 export function paginaDecisao(decisao: Decisao): string {
+  const recomendada = decisao.opcoes.find((o) => o.id === decisao.recomendacao);
   const opcoes = decisao.opcoes
     .map((opcao) => {
       const tradeoffs = decisao.tradeoffs.filter((t) => t.opcaoId === opcao.id);
@@ -26,6 +27,7 @@ export function paginaDecisao(decisao: Decisao): string {
 <body>
 <h1>${decisao.pergunta}</h1>
 <p>${decisao.contexto}</p>
+${recomendada ? `<p class="recomendacao">Recomendação do agente: ${recomendada.titulo}</p>` : ""}
 ${opcoes}
 <p><strong>${decisao.perguntaReflexao}</strong></p>
 </body>
