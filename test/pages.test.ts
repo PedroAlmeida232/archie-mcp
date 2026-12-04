@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { paginaDecisao } from "../src/pages.js";
-import { decisaoValida } from "./fixtures.js";
+import { decisaoValida, explicacaoValida } from "./fixtures.js";
 
 describe("Página da decisão", () => {
   it("mostra a pergunta, o contexto, as opções com prós e contras e a pergunta de reflexão", () => {
@@ -61,5 +61,20 @@ describe("Página da decisão", () => {
     expect(html).toMatch(
       /<button type="submit" name="acao" value="nao_sei" formnovalidate>Não sei<\/button>/,
     );
+  });
+
+  it("mostra a explicação, com o diagrama como texto, junto das opções", () => {
+    const explicacao = explicacaoValida();
+    explicacao.diagrama = "flowchart LR\n  A --> B[<script>]";
+
+    const html = paginaDecisao(decisaoValida(), { explicacao });
+
+    expect(html).toContain("Conceitos");
+    expect(html).toContain(explicacao.conceitos[0]!.termo);
+    expect(html).toContain(explicacao.conceitos[0]!.definicao);
+    expect(html).toContain(explicacao.diferencas);
+    expect(html).toContain(explicacao.relacaoComProjeto);
+    expect(html).toContain('<pre class="mermaid">flowchart LR\n  A --&gt; B[&lt;script&gt;]</pre>');
+    expect(html.indexOf("Conceitos")).toBeLessThan(html.indexOf("Arquivo JSON"));
   });
 });
