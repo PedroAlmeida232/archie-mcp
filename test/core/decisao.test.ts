@@ -64,4 +64,23 @@ describe("Decisao", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("rejeita uma decisão com ids de opção repetidos", () => {
+    const resultado = DecisaoSchema.safeParse({
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "a", titulo: "SQLite" },
+      ],
+      tradeoffs: [
+        {
+          opcaoId: "a",
+          vantagens: ["Fácil de ler e versionar"],
+          desvantagens: ["Consultas com filtro são manuais"],
+        },
+      ],
+    });
+
+    expect(resultado.success).toBe(false);
+  });
 });

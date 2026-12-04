@@ -9,6 +9,15 @@ export const DecisaoSchema = z
     tradeoffs: z.array(TradeOffSchema),
   })
   .superRefine((decisao, ctx) => {
+    const ids = decisao.opcoes.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["opcoes"],
+        message: "os ids das opções precisam ser únicos",
+      });
+    }
+
     for (const opcao of decisao.opcoes) {
       const temContra = decisao.tradeoffs.some(
         (t) => t.opcaoId === opcao.id && t.desvantagens.length > 0,
