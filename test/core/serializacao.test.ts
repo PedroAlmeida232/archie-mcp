@@ -5,6 +5,9 @@ describe("Serialização da decisão", () => {
   it("uma decisão salva em JSON e lida de volta é igual à original", () => {
     const decisao = {
       pergunta: "Onde guardar as decisões?",
+      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
+      recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON", descricao: "Um arquivo por projeto" },
         { id: "b", titulo: "SQLite" },
