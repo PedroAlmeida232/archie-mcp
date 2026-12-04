@@ -17,4 +17,31 @@ describe("Decisao", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("aceita uma decisão válida e mantém pergunta, opções e trade-offs", () => {
+    const decisao = {
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite" },
+      ],
+      tradeoffs: [
+        {
+          opcaoId: "a",
+          vantagens: ["Fácil de ler e versionar"],
+          desvantagens: ["Consultas com filtro são manuais"],
+        },
+        {
+          opcaoId: "b",
+          vantagens: ["Consultas com SQL"],
+          desvantagens: ["Arquivo binário, ruim de revisar no git"],
+        },
+      ],
+    };
+
+    const resultado = DecisaoSchema.safeParse(decisao);
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data).toEqual(decisao);
+  });
 });
