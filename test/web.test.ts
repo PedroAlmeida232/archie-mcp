@@ -31,4 +31,21 @@ describe("Servidor HTTP local", () => {
     expect((await fetch(semToken)).status).toBe(403);
     expect((await fetch(tokenErrado)).status).toBe(403);
   });
+
+  it("cada servidor tem um token próprio, longo e que não serve no outro", async () => {
+    web = await iniciarWeb();
+    const outro = await iniciarWeb();
+    try {
+      const token = new URL(web.url).searchParams.get("token") ?? "";
+      const tokenOutro = new URL(outro.url).searchParams.get("token") ?? "";
+      const cruzado = new URL(outro.url);
+      cruzado.searchParams.set("token", token);
+
+      expect(token.length).toBeGreaterThanOrEqual(32);
+      expect(token).not.toBe(tokenOutro);
+      expect((await fetch(cruzado)).status).toBe(403);
+    } finally {
+      await outro.fechar();
+    }
+  });
 });
