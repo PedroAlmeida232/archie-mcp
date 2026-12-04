@@ -31,3 +31,5 @@ export const DecisaoSchema = z
       }
     }
   });
+
+export type Decisao = z.infer<typeof DecisaoSchema>;
