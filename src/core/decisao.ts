@@ -5,6 +5,7 @@ import { TradeOffSchema } from "./tradeoff.js";
 export const DecisaoSchema = z
   .object({
     pergunta: z.string(),
+    contexto: z.string().trim().min(1),
     opcoes: z
       .array(OpcaoSchema)
       .min(2, { message: "a decisão precisa de pelo menos duas opções" }),

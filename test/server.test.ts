@@ -46,6 +46,7 @@ describe("Servidor MCP", () => {
       name: "ask_decision",
       arguments: {
         pergunta: "Onde guardar as decisões?",
+        contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
         opcoes: [{ id: "a", titulo: "Arquivo JSON" }],
         tradeoffs: [{ opcaoId: "a", desvantagens: ["Consultas manuais"] }],
       },
@@ -54,6 +55,7 @@ describe("Servidor MCP", () => {
       name: "ask_decision",
       arguments: {
         pergunta: "Onde guardar as decisões?",
+        contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
         opcoes: [
           { id: "a", titulo: "Arquivo JSON" },
           { id: "b", titulo: "SQLite" },
