@@ -25,4 +25,19 @@ describe("TradeOff", () => {
       desvantagens: [],
     });
   });
+
+  it("rejeita itens vazios ou só com espaços nas vantagens e desvantagens", () => {
+    const vantagemVazia = TradeOffSchema.safeParse({
+      opcaoId: "a",
+      vantagens: [""],
+    });
+    const desvantagemEmBranco = TradeOffSchema.safeParse({
+      opcaoId: "a",
+      vantagens: ["Simples"],
+      desvantagens: ["   "],
+    });
+
+    expect(vantagemVazia.success).toBe(false);
+    expect(desvantagemEmBranco.success).toBe(false);
+  });
 });
