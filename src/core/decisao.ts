@@ -6,6 +6,7 @@ export const DecisaoSchema = z
   .object({
     pergunta: z.string(),
     contexto: z.string().trim().min(1),
+    recomendacao: z.string().trim().min(1),
     opcoes: z
       .array(OpcaoSchema)
       .min(2, { message: "a decisão precisa de pelo menos duas opções" }),
@@ -18,6 +19,14 @@ export const DecisaoSchema = z
         code: "custom",
         path: ["opcoes"],
         message: "os ids das opções precisam ser únicos",
+      });
+    }
+
+    if (!ids.includes(decisao.recomendacao)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["recomendacao"],
+        message: `a recomendação "${decisao.recomendacao}" não é uma das opções`,
       });
     }
 

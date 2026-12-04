@@ -6,6 +6,7 @@ describe("Serialização da decisão", () => {
     const decisao = {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
+      recomendacao: "a",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON", descricao: "Um arquivo por projeto" },
         { id: "b", titulo: "SQLite" },
