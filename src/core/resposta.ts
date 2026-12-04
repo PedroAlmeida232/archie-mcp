@@ -7,6 +7,6 @@ export function criarRespostaSchema(decisao: { opcoes: { id: string }[] }) {
     opcaoId: z.string().refine((id) => ids.includes(id), {
       message: "a opção escolhida não existe nesta decisão",
     }),
-    motivo: z.string(),
+    motivo: z.string().trim().min(1),
   });
 }

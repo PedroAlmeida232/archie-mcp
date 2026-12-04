@@ -32,4 +32,16 @@ describe("Resposta", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("rejeita uma resposta sem motivo, com motivo vazio ou só com espaços", () => {
+    const RespostaSchema = criarRespostaSchema(decisao);
+
+    const semMotivo = RespostaSchema.safeParse({ opcaoId: "a" });
+    const vazio = RespostaSchema.safeParse({ opcaoId: "a", motivo: "" });
+    const emBranco = RespostaSchema.safeParse({ opcaoId: "a", motivo: "   " });
+
+    expect(semMotivo.success).toBe(false);
+    expect(vazio.success).toBe(false);
+    expect(emBranco.success).toBe(false);
+  });
 });
