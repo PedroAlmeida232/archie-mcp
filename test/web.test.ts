@@ -20,4 +20,15 @@ describe("Servidor HTTP local", () => {
     expect(url.searchParams.get("token")).toBeTruthy();
     expect(resposta.status).toBe(200);
   });
+
+  it("sem token ou com token errado devolve 403", async () => {
+    web = await iniciarWeb();
+    const semToken = new URL(web.url);
+    semToken.search = "";
+    const tokenErrado = new URL(web.url);
+    tokenErrado.searchParams.set("token", "errado");
+
+    expect((await fetch(semToken)).status).toBe(403);
+    expect((await fetch(tokenErrado)).status).toBe(403);
+  });
 });

@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 
 export type Web = {
   url: string;
@@ -9,7 +9,12 @@ export type Web = {
 
 export async function iniciarWeb(): Promise<Web> {
   const token = randomBytes(32).toString("hex");
-  const servidor = createServer((_req, res) => {
+  const servidor = createServer((req, res) => {
+    const recebido = new URL(req.url ?? "/", "http://127.0.0.1").searchParams.get("token");
+    if (!tokenConfere(recebido, token)) {
+      res.writeHead(403).end();
+      return;
+    }
     res.writeHead(200).end();
   });
 
@@ -23,4 +28,11 @@ export async function iniciarWeb(): Promise<Web> {
         servidor.close((erro) => (erro ? falhou(erro) : fechado())),
       ),
   };
+}
+
+function tokenConfere(recebido: string | null, esperado: string): boolean {
+  if (recebido === null) return false;
+  const a = Buffer.from(recebido);
+  const b = Buffer.from(esperado);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
