@@ -28,4 +28,18 @@ describe("Decisões pendentes", () => {
       "decisão pendente não encontrada",
     );
   });
+
+  it("busca a decisão pendente pelo id e deixa de achá-la depois de resolvida", () => {
+    const store = criarStore();
+    const primeira = store.criar(decisaoValida());
+    const segunda = store.criar({ ...decisaoValida(), pergunta: "Qual framework web usar?" });
+
+    expect(store.buscar(primeira.id)?.pergunta).toBe("Onde guardar as decisões?");
+    expect(store.buscar(segunda.id)?.pergunta).toBe("Qual framework web usar?");
+
+    store.resolver(primeira.id, { opcaoId: "a", motivo: "Quero revisar no git" });
+
+    expect(store.buscar(primeira.id)).toBeUndefined();
+    expect(store.buscar(segunda.id)?.pergunta).toBe("Qual framework web usar?");
+  });
 });

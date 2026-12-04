@@ -19,6 +19,10 @@ export function criarStore() {
       return { id, resposta };
     },
 
+    buscar(id: string): Decisao | undefined {
+      return pendentes.get(id)?.decisao;
+    },
+
     resolver(id: string, resposta: Resposta): void {
       const pendente = pendentes.get(id);
       if (!pendente) {
