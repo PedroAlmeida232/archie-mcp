@@ -2,7 +2,7 @@ import type { Decisao } from "./core/decisao.js";
 
 export function paginaDecisao(
   decisao: Decisao,
-  { acao = "" }: { acao?: string } = {},
+  { acao = "", erro }: { acao?: string; erro?: string } = {},
 ): string {
   const recomendada = decisao.opcoes.find((o) => o.id === decisao.recomendacao);
   const opcoes = decisao.opcoes
@@ -29,6 +29,7 @@ export function paginaDecisao(
 </head>
 <body>
 <h1>${e(decisao.pergunta)}</h1>
+${erro ? `<p class="erro" role="alert"><strong>${e(erro)}</strong></p>` : ""}
 <p>${e(decisao.contexto)}</p>
 ${recomendada ? `<p class="recomendacao">Recomendação do agente: ${e(recomendada.titulo)}</p>` : ""}
 <form method="post" action="${e(acao)}">

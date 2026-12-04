@@ -97,4 +97,38 @@ describe("ask_decision de ponta a ponta", () => {
 
     await cliente.close();
   });
+
+  it("decidir sem justificativa é recusado, mostra a página de novo e a decisão continua esperando", async () => {
+    const pasta = await pastaTemporaria();
+    let pessoa: Promise<{ status: number; pagina: string }> | undefined;
+    const cliente = await conectar({
+      pastaDecisoes: pasta,
+      hoje: () => "2026-12-04",
+      abrirNavegador: (url) => {
+        pessoa = (async () => {
+          const recusado = await enviar(url, { opcaoId: "a", motivo: "  ", acao: "decidir" });
+          const pagina = await recusado.text();
+          await enviar(url, { opcaoId: "a", motivo: "Quero revisar no git.", acao: "decidir" });
+          return { status: recusado.status, pagina };
+        })();
+      },
+    });
+
+    const resultado = await cliente.callTool({
+      name: "ask_decision",
+      arguments: decisaoValida(),
+    });
+    const { status, pagina } = await pessoa!;
+
+    expect(status).toBe(400);
+    expect(pagina).toContain("Escolha uma opção e escreva o porquê.");
+    expect(pagina).toContain("Onde guardar as decisões?");
+    expect(JSON.parse(textoDe(resultado))).toMatchObject({
+      status: "decided",
+      opcaoId: "a",
+      motivo: "Quero revisar no git.",
+    });
+
+    await cliente.close();
+  });
 });

@@ -88,8 +88,8 @@ function tratarPagina(decisao: Decisao, resolver: (r: Resultado) => void): Trata
       motivo: campos.get("motivo"),
     });
     if (!valida.success) {
-      res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Escolha uma opção e escreva o porquê.");
+      res.writeHead(400, { "content-type": "text/html; charset=utf-8" });
+      res.end(paginaDecisao(decisao, { erro: "Escolha uma opção e escreva o porquê." }));
       return;
     }
 
