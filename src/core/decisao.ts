@@ -7,6 +7,7 @@ export const DecisaoSchema = z
     pergunta: z.string(),
     contexto: z.string().trim().min(1),
     recomendacao: z.string().trim().min(1),
+    perguntaReflexao: z.string().trim().min(1),
     opcoes: z
       .array(OpcaoSchema)
       .min(2, { message: "a decisão precisa de pelo menos duas opções" }),

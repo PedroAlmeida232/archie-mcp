@@ -7,6 +7,7 @@ describe("Decisao", () => {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [{ id: "a", titulo: "Arquivo JSON" }],
       tradeoffs: [
         {
@@ -25,6 +26,7 @@ describe("Decisao", () => {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "b", titulo: "SQLite" },
@@ -54,6 +56,7 @@ describe("Decisao", () => {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "b", titulo: "SQLite" },
@@ -76,6 +79,7 @@ describe("Decisao", () => {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "a", titulo: "SQLite" },
@@ -97,6 +101,7 @@ describe("Decisao", () => {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "b", titulo: "SQLite" },
@@ -115,6 +120,7 @@ describe("Decisao", () => {
     const base = {
       pergunta: "Onde guardar as decisões?",
       recomendacao: "a",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "b", titulo: "SQLite" },
@@ -134,6 +140,7 @@ describe("Decisao", () => {
     const base = {
       pergunta: "Onde guardar as decisões?",
       contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
+      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "b", titulo: "SQLite" },
@@ -146,5 +153,24 @@ describe("Decisao", () => {
 
     expect(DecisaoSchema.safeParse(base).success).toBe(false);
     expect(DecisaoSchema.safeParse({ ...base, recomendacao: "c" }).success).toBe(false);
+  });
+
+  it("rejeita uma decisão sem pergunta de reflexão ou com ela vazia", () => {
+    const base = {
+      pergunta: "Onde guardar as decisões?",
+      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
+      recomendacao: "a",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite" },
+      ],
+      tradeoffs: [
+        { opcaoId: "a", desvantagens: ["Consultas com filtro são manuais"] },
+        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
+      ],
+    };
+
+    expect(DecisaoSchema.safeParse(base).success).toBe(false);
+    expect(DecisaoSchema.safeParse({ ...base, perguntaReflexao: " " }).success).toBe(false);
   });
 });
