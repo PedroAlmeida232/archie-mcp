@@ -1,8 +1,13 @@
 import type { Decisao } from "./core/decisao.js";
+import type { Explicacao } from "./core/explicacao.js";
 
 export function paginaDecisao(
   decisao: Decisao,
-  { acao = "", erro }: { acao?: string; erro?: string } = {},
+  {
+    acao = "",
+    erro,
+    explicacao,
+  }: { acao?: string; erro?: string; explicacao?: Explicacao } = {},
 ): string {
   const recomendada = decisao.opcoes.find((o) => o.id === decisao.recomendacao);
   const opcoes = decisao.opcoes
@@ -31,6 +36,7 @@ export function paginaDecisao(
 <h1>${e(decisao.pergunta)}</h1>
 ${erro ? `<p class="erro" role="alert"><strong>${e(erro)}</strong></p>` : ""}
 <p>${e(decisao.contexto)}</p>
+${explicacao ? secaoExplicacao(explicacao) : ""}
 ${recomendada ? `<p class="recomendacao">Recomendação do agente: ${e(recomendada.titulo)}</p>` : ""}
 <form method="post" action="${e(acao)}">
 ${opcoes}
@@ -46,6 +52,22 @@ Explique por que você escolheu esta opção.<br>
 </body>
 </html>
 `;
+}
+
+function secaoExplicacao(explicacao: Explicacao): string {
+  const conceitos = explicacao.conceitos
+    .map((c) => `<dt>${e(c.termo)}</dt><dd>${e(c.definicao)}</dd>`)
+    .join("");
+  return `<section class="explicacao">
+<h2>Conceitos</h2>
+<dl>${conceitos}</dl>
+<h2>Diferenças entre as opções</h2>
+<p>${e(explicacao.diferencas)}</p>
+<h2>Relação com o seu projeto</h2>
+<p>${e(explicacao.relacaoComProjeto)}</p>
+<h2>Diagrama</h2>
+<pre class="mermaid">${e(explicacao.diagrama)}</pre>
+</section>`;
 }
 
 function e(texto: string): string {

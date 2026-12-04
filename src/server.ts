@@ -2,6 +2,8 @@ import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { abrirNoNavegador } from "./navegador.js";
 import { registrarAskDecision } from "./tools/ask-decision.js";
+import { criarFluxoDeDecisao } from "./tools/fluxo.js";
+import { registrarShowExplanation } from "./tools/show-explanation.js";
 
 export const NAME = "archie-mcp";
 
@@ -20,7 +22,9 @@ export function criarServidor({
     { name: NAME, version: "0.0.1" },
     { capabilities: { tools: {} } },
   );
-  registrarAskDecision(servidor, { abrirNavegador, pastaDecisoes, hoje });
+  const decidir = criarFluxoDeDecisao({ abrirNavegador, pastaDecisoes, hoje });
+  registrarAskDecision(servidor, decidir);
+  registrarShowExplanation(servidor, decidir);
   return servidor;
 }
 
