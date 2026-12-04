@@ -1,0 +1,76 @@
+import { describe, it, expect } from "vitest";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { criarServidor, type OpcoesServidor } from "../src/server.js";
+import { decisaoValida } from "./fixtures.js";
+
+async function conectar(opcoes: OpcoesServidor) {
+  const [transporteCliente, transporteServidor] =
+    InMemoryTransport.createLinkedPair();
+  const cliente = new Client({ name: "cliente-de-teste", version: "0.0.0" });
+  await criarServidor(opcoes).connect(transporteServidor);
+  await cliente.connect(transporteCliente);
+  return cliente;
+}
+
+async function pastaTemporaria() {
+  return join(await mkdtemp(join(tmpdir(), "archie-ask-")), "docs", "decisions");
+}
+
+function enviar(url: string, campos: Record<string, string>) {
+  return fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(campos),
+  });
+}
+
+function textoDe(resultado: Awaited<ReturnType<Client["callTool"]>>) {
+  const [primeiro] = resultado.content as { type: string; text: string }[];
+  return primeiro?.text ?? "";
+}
+
+describe("ask_decision de ponta a ponta", () => {
+  it("abre a página, recebe a escolha e o porquê, grava o ADR e devolve a decisão", async () => {
+    const pasta = await pastaTemporaria();
+    let pessoa: Promise<{ pagina: string; status: number }> | undefined;
+    const cliente = await conectar({
+      pastaDecisoes: pasta,
+      hoje: () => "2026-12-04",
+      abrirNavegador: (url) => {
+        pessoa = (async () => {
+          const pagina = await (await fetch(url)).text();
+          const envio = await enviar(url, {
+            opcaoId: "b",
+            motivo: "Vou precisar filtrar por data.",
+            acao: "decidir",
+          });
+          return { pagina, status: envio.status };
+        })();
+      },
+    });
+
+    const resultado = await cliente.callTool({
+      name: "ask_decision",
+      arguments: decisaoValida(),
+    });
+    const { pagina, status } = await pessoa!;
+    const adr = join(pasta, "0001-onde-guardar-as-decisoes.md");
+
+    expect(pagina).toContain("Onde guardar as decisões?");
+    expect(status).toBe(200);
+    expect(resultado.isError).toBeFalsy();
+    expect(JSON.parse(textoDe(resultado))).toEqual({
+      status: "decided",
+      opcaoId: "b",
+      motivo: "Vou precisar filtrar por data.",
+      adr,
+    });
+    expect(await readFile(adr, "utf8")).toContain("Vou precisar filtrar por data.");
+
+    await cliente.close();
+  });
+});

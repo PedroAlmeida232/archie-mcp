@@ -24,7 +24,10 @@ export async function iniciarWeb({
       res.writeHead(403).end();
       return;
     }
-    void tratar(req, res);
+    Promise.resolve(tratar(req, res)).catch(() => {
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    });
   });
 
   await new Promise<void>((pronto) => servidor.listen(0, "127.0.0.1", pronto));
@@ -33,9 +36,10 @@ export async function iniciarWeb({
   return {
     url: `http://127.0.0.1:${port}/?token=${token}`,
     fechar: () =>
-      new Promise<void>((fechado, falhou) =>
-        servidor.close((erro) => (erro ? falhou(erro) : fechado())),
-      ),
+      new Promise<void>((fechado, falhou) => {
+        servidor.close((erro) => (erro ? falhou(erro) : fechado()));
+        servidor.closeAllConnections();
+      }),
   };
 }
 
