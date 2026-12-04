@@ -24,3 +24,20 @@ export function decisaoValida() {
     ],
   };
 }
+
+// Explicação de exemplo, válida, no modelo de estrutura fixa do show_explanation.
+export function explicacaoValida() {
+  return {
+    conceitos: [
+      {
+        termo: "Banco embutido",
+        definicao: "Banco que roda dentro do processo da aplicação, sem servidor separado.",
+      },
+    ],
+    diferencas:
+      "O JSON é texto e aparece bem no git; o SQLite responde consultas com filtro sem código extra.",
+    relacaoComProjeto:
+      "O archie-mcp grava poucas decisões por projeto e quer que elas sejam revisadas no git.",
+    diagrama: "flowchart LR\n  A[Agente] --> B[(Arquivo JSON)]\n  A --> C[(SQLite)]",
+  };
+}
