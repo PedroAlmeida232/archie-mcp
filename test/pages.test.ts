@@ -30,4 +30,17 @@ describe("Página da decisão", () => {
     expect(html).toContain("Recomendação do agente: SQLite");
     expect(html).not.toContain("Recomendação do agente: Arquivo JSON");
   });
+
+  it("mostra como texto o que vem do agente, sem virar HTML", () => {
+    const decisao = decisaoValida();
+    decisao.contexto = 'Use <script>alert("x")</script> & veja';
+    decisao.opcoes[0]!.titulo = "<b>JSON</b>";
+
+    const html = paginaDecisao(decisao);
+
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<b>JSON</b>");
+    expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; veja");
+    expect(html).toContain("&lt;b&gt;JSON&lt;/b&gt;");
+  });
 });
