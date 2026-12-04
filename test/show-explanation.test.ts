@@ -44,4 +44,29 @@ describe("show_explanation de ponta a ponta", () => {
 
     await cliente.close();
   });
+
+  it("recusa explicação incompleta com erro claro, sem abrir a página", async () => {
+    let abriu = false;
+    const cliente = await conectar({
+      pastaDecisoes: await pastaTemporaria(),
+      hoje: () => "2026-12-04",
+      abrirNavegador: () => {
+        abriu = true;
+      },
+    });
+
+    const resultado = await cliente.callTool({
+      name: "show_explanation",
+      arguments: {
+        decisao: decisaoValida(),
+        explicacao: { ...explicacaoValida(), conceitos: [] },
+      },
+    });
+
+    expect(resultado.isError).toBe(true);
+    expect(textoDe(resultado)).toContain("a explicação precisa de pelo menos um conceito");
+    expect(abriu).toBe(false);
+
+    await cliente.close();
+  });
 });
