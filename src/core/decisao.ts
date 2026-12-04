@@ -5,7 +5,9 @@ import { TradeOffSchema } from "./tradeoff.js";
 export const DecisaoSchema = z
   .object({
     pergunta: z.string(),
-    opcoes: z.array(OpcaoSchema).min(2),
+    opcoes: z
+      .array(OpcaoSchema)
+      .min(2, { message: "a decisão precisa de pelo menos duas opções" }),
     tradeoffs: z.array(TradeOffSchema),
   })
   .superRefine((decisao, ctx) => {

@@ -38,4 +38,40 @@ describe("Servidor MCP", () => {
 
     await cliente.close();
   });
+
+  it("ask_decision recusa decisão inválida com um erro claro", async () => {
+    const cliente = await conectar();
+
+    const umaOpcao = await cliente.callTool({
+      name: "ask_decision",
+      arguments: {
+        pergunta: "Onde guardar as decisões?",
+        opcoes: [{ id: "a", titulo: "Arquivo JSON" }],
+        tradeoffs: [{ opcaoId: "a", desvantagens: ["Consultas manuais"] }],
+      },
+    });
+    const semContra = await cliente.callTool({
+      name: "ask_decision",
+      arguments: {
+        pergunta: "Onde guardar as decisões?",
+        opcoes: [
+          { id: "a", titulo: "Arquivo JSON" },
+          { id: "b", titulo: "SQLite" },
+        ],
+        tradeoffs: [
+          { opcaoId: "a", desvantagens: ["Consultas manuais"] },
+          { opcaoId: "b", vantagens: ["Consultas com SQL"] },
+        ],
+      },
+    });
+
+    expect(umaOpcao.isError).toBe(true);
+    expect(JSON.stringify(umaOpcao.content)).toContain("pelo menos duas opções");
+    expect(semContra.isError).toBe(true);
+    expect(JSON.stringify(semContra.content)).toContain(
+      'a opção \\"b\\" precisa de ao menos uma desvantagem',
+    );
+
+    await cliente.close();
+  });
 });
