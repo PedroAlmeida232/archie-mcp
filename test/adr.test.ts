@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { gerarAdr, nomeDoArquivo } from "../src/adr.js";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gerarAdr, gravarAdr, nomeDoArquivo } from "../src/adr.js";
 import { decisaoValida } from "./fixtures.js";
 
 describe("ADR", () => {
@@ -48,5 +51,34 @@ Vou precisar filtrar por data.
     expect(nomeDoArquivo(12, "  Usar PostgreSQL / MongoDB: qual?  ")).toBe(
       "0012-usar-postgresql-mongodb-qual.md",
     );
+  });
+
+  it("grava em docs/decisions, criando a pasta e seguindo a numeração existente", async () => {
+    const projeto = await mkdtemp(join(tmpdir(), "archie-adr-"));
+    const pasta = join(projeto, "docs", "decisions");
+    const resposta = { opcaoId: "b", motivo: "Vou precisar filtrar por data." };
+
+    const primeiro = await gravarAdr(pasta, {
+      data: "2026-12-04",
+      decisao: decisaoValida(),
+      resposta,
+    });
+    await writeFile(join(pasta, "0007-escrito-a-mao.md"), "# 0007. Escrito à mão\n");
+    await writeFile(join(pasta, "LEIA-ME.md"), "não é ADR\n");
+    const segundo = await gravarAdr(pasta, {
+      data: "2026-12-05",
+      decisao: { ...decisaoValida(), pergunta: "Qual framework web usar?" },
+      resposta,
+    });
+
+    expect(primeiro).toBe(join(pasta, "0001-onde-guardar-as-decisoes.md"));
+    expect(segundo).toBe(join(pasta, "0008-qual-framework-web-usar.md"));
+    expect((await readdir(pasta)).sort()).toEqual([
+      "0001-onde-guardar-as-decisoes.md",
+      "0007-escrito-a-mao.md",
+      "0008-qual-framework-web-usar.md",
+      "LEIA-ME.md",
+    ]);
+    expect(await readFile(segundo, "utf8")).toContain("# 0008. Qual framework web usar?");
   });
 });

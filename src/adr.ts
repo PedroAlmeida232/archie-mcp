@@ -1,3 +1,5 @@
+import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Decisao } from "./core/decisao.js";
 import type { Resposta } from "./core/resposta.js";
 
@@ -62,4 +64,20 @@ export function nomeDoArquivo(numero: number, titulo: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return `${String(numero).padStart(4, "0")}-${slug}.md`;
+}
+
+export async function gravarAdr(
+  pasta: string,
+  dados: Omit<DadosAdr, "numero">,
+): Promise<string> {
+  await mkdir(pasta, { recursive: true });
+  const numeros = (await readdir(pasta))
+    .map((nome) => /^(\d{4})-.*\.md$/.exec(nome)?.[1])
+    .filter((n): n is string => n !== undefined)
+    .map(Number);
+  const numero = Math.max(0, ...numeros) + 1;
+
+  const caminho = join(pasta, nomeDoArquivo(numero, dados.decisao.pergunta));
+  await writeFile(caminho, gerarAdr({ ...dados, numero }), { flag: "wx" });
+  return caminho;
 }
