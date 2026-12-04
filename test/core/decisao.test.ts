@@ -1,49 +1,22 @@
 import { describe, it, expect } from "vitest";
 import { DecisaoSchema } from "../../src/core/decisao.js";
+import { decisaoValida } from "../fixtures.js";
 
 describe("Decisao", () => {
   it("rejeita uma decisão com menos de duas opções", () => {
+    const decisao = decisaoValida();
+
     const resultado = DecisaoSchema.safeParse({
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [{ id: "a", titulo: "Arquivo JSON" }],
-      tradeoffs: [
-        {
-          opcaoId: "a",
-          vantagens: ["Fácil de ler e versionar"],
-          desvantagens: ["Consultas com filtro são manuais"],
-        },
-      ],
+      ...decisao,
+      opcoes: [decisao.opcoes[0]],
+      tradeoffs: [decisao.tradeoffs[0]],
     });
 
     expect(resultado.success).toBe(false);
   });
 
   it("aceita uma decisão válida e mantém pergunta, opções e trade-offs", () => {
-    const decisao = {
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
-      tradeoffs: [
-        {
-          opcaoId: "a",
-          vantagens: ["Fácil de ler e versionar"],
-          desvantagens: ["Consultas com filtro são manuais"],
-        },
-        {
-          opcaoId: "b",
-          vantagens: ["Consultas com SQL"],
-          desvantagens: ["Arquivo binário, ruim de revisar no git"],
-        },
-      ],
-    };
+    const decisao = decisaoValida();
 
     const resultado = DecisaoSchema.safeParse(decisao);
 
@@ -52,21 +25,12 @@ describe("Decisao", () => {
   });
 
   it("rejeita uma decisão em que alguma opção não tem nenhuma desvantagem", () => {
+    const decisao = decisaoValida();
+
     const resultado = DecisaoSchema.safeParse({
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
+      ...decisao,
       tradeoffs: [
-        {
-          opcaoId: "a",
-          vantagens: ["Fácil de ler e versionar"],
-          desvantagens: ["Consultas com filtro são manuais"],
-        },
+        decisao.tradeoffs[0],
         { opcaoId: "b", vantagens: ["Consultas com SQL"] },
       ],
     });
@@ -75,41 +39,26 @@ describe("Decisao", () => {
   });
 
   it("rejeita uma decisão com ids de opção repetidos", () => {
+    const decisao = decisaoValida();
+
     const resultado = DecisaoSchema.safeParse({
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
+      ...decisao,
       opcoes: [
         { id: "a", titulo: "Arquivo JSON" },
         { id: "a", titulo: "SQLite" },
       ],
-      tradeoffs: [
-        {
-          opcaoId: "a",
-          vantagens: ["Fácil de ler e versionar"],
-          desvantagens: ["Consultas com filtro são manuais"],
-        },
-      ],
+      tradeoffs: [decisao.tradeoffs[0]],
     });
 
     expect(resultado.success).toBe(false);
   });
 
   it("reconhece o trade-off cujo opcaoId tem espaços nas pontas", () => {
+    const decisao = decisaoValida();
+
     const resultado = DecisaoSchema.safeParse({
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
-      tradeoffs: [
-        { opcaoId: " a ", desvantagens: ["Consultas com filtro são manuais"] },
-        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
-      ],
+      ...decisao,
+      tradeoffs: [{ ...decisao.tradeoffs[0], opcaoId: " a " }, decisao.tradeoffs[1]],
     });
 
     expect(resultado.success).toBe(true);
@@ -117,60 +66,28 @@ describe("Decisao", () => {
   });
 
   it("rejeita uma decisão sem contexto, com contexto vazio ou só com espaços", () => {
-    const base = {
-      pergunta: "Onde guardar as decisões?",
-      recomendacao: "a",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
-      tradeoffs: [
-        { opcaoId: "a", desvantagens: ["Consultas com filtro são manuais"] },
-        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
-      ],
-    };
+    const { contexto: _, ...semContexto } = decisaoValida();
 
-    expect(DecisaoSchema.safeParse(base).success).toBe(false);
-    expect(DecisaoSchema.safeParse({ ...base, contexto: "" }).success).toBe(false);
-    expect(DecisaoSchema.safeParse({ ...base, contexto: "  " }).success).toBe(false);
+    expect(DecisaoSchema.safeParse(semContexto).success).toBe(false);
+    expect(DecisaoSchema.safeParse({ ...semContexto, contexto: "" }).success).toBe(false);
+    expect(DecisaoSchema.safeParse({ ...semContexto, contexto: "  " }).success).toBe(false);
   });
 
   it("rejeita uma decisão sem recomendação ou que recomenda uma opção inexistente", () => {
-    const base = {
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
-      tradeoffs: [
-        { opcaoId: "a", desvantagens: ["Consultas com filtro são manuais"] },
-        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
-      ],
-    };
+    const { recomendacao: _, ...semRecomendacao } = decisaoValida();
 
-    expect(DecisaoSchema.safeParse(base).success).toBe(false);
-    expect(DecisaoSchema.safeParse({ ...base, recomendacao: "c" }).success).toBe(false);
+    expect(DecisaoSchema.safeParse(semRecomendacao).success).toBe(false);
+    expect(
+      DecisaoSchema.safeParse({ ...semRecomendacao, recomendacao: "c" }).success,
+    ).toBe(false);
   });
 
   it("rejeita uma decisão sem pergunta de reflexão ou com ela vazia", () => {
-    const base = {
-      pergunta: "Onde guardar as decisões?",
-      contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-      recomendacao: "a",
-      opcoes: [
-        { id: "a", titulo: "Arquivo JSON" },
-        { id: "b", titulo: "SQLite" },
-      ],
-      tradeoffs: [
-        { opcaoId: "a", desvantagens: ["Consultas com filtro são manuais"] },
-        { opcaoId: "b", desvantagens: ["Arquivo binário, ruim de revisar no git"] },
-      ],
-    };
+    const { perguntaReflexao: _, ...semPergunta } = decisaoValida();
 
-    expect(DecisaoSchema.safeParse(base).success).toBe(false);
-    expect(DecisaoSchema.safeParse({ ...base, perguntaReflexao: " " }).success).toBe(false);
+    expect(DecisaoSchema.safeParse(semPergunta).success).toBe(false);
+    expect(
+      DecisaoSchema.safeParse({ ...semPergunta, perguntaReflexao: " " }).success,
+    ).toBe(false);
   });
 });

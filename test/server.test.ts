@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { criarServidor } from "../src/server.js";
+import { decisaoValida } from "./fixtures.js";
 
 async function conectar() {
   const [transporteCliente, transporteServidor] =
@@ -42,30 +43,22 @@ describe("Servidor MCP", () => {
   it("ask_decision recusa decisão inválida com um erro claro", async () => {
     const cliente = await conectar();
 
+    const decisao = decisaoValida();
+
     const umaOpcao = await cliente.callTool({
       name: "ask_decision",
       arguments: {
-        pergunta: "Onde guardar as decisões?",
-        contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-        recomendacao: "a",
-        perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-        opcoes: [{ id: "a", titulo: "Arquivo JSON" }],
-        tradeoffs: [{ opcaoId: "a", desvantagens: ["Consultas manuais"] }],
+        ...decisao,
+        opcoes: [decisao.opcoes[0]],
+        tradeoffs: [decisao.tradeoffs[0]],
       },
     });
     const semContra = await cliente.callTool({
       name: "ask_decision",
       arguments: {
-        pergunta: "Onde guardar as decisões?",
-        contexto: "O servidor precisa guardar as decisões tomadas em cada projeto.",
-        recomendacao: "a",
-        perguntaReflexao: "O que acontece se o volume de decisões crescer 10x?",
-        opcoes: [
-          { id: "a", titulo: "Arquivo JSON" },
-          { id: "b", titulo: "SQLite" },
-        ],
+        ...decisao,
         tradeoffs: [
-          { opcaoId: "a", desvantagens: ["Consultas manuais"] },
+          decisao.tradeoffs[0],
           { opcaoId: "b", vantagens: ["Consultas com SQL"] },
         ],
       },

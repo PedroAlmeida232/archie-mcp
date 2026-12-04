@@ -1,25 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { criarRespostaSchema } from "../../src/core/resposta.js";
+import { decisaoValida } from "../fixtures.js";
 
-const decisao = {
-  pergunta: "Onde guardar as decisões?",
-  opcoes: [
-    { id: "a", titulo: "Arquivo JSON" },
-    { id: "b", titulo: "SQLite" },
-  ],
-  tradeoffs: [
-    {
-      opcaoId: "a",
-      vantagens: ["Fácil de ler e versionar"],
-      desvantagens: ["Consultas com filtro são manuais"],
-    },
-    {
-      opcaoId: "b",
-      vantagens: ["Consultas com SQL"],
-      desvantagens: ["Arquivo binário, ruim de revisar no git"],
-    },
-  ],
-};
+const decisao = decisaoValida();
 
 describe("Resposta", () => {
   it("rejeita uma resposta que escolhe uma opção inexistente na decisão", () => {
