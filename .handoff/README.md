@@ -27,6 +27,19 @@ Os modelos estão em `.handoff/templates/`. Copie o modelo, preencha e salve em 
 
 Cada agente termina o seu turno dizendo qual arquivo escreveu e **para**. Ninguém avança sozinho.
 
+## Regra do Pull Request
+
+**Um PR só pode ser aberto (ou sair de rascunho) quando houver, para cada ciclo incluído, os três fluxos completos:**
+
+1. **Criação dos testes:** `NNN-teste.md` e o teste em `test/`.
+2. **Desenvolvimento:** `NNN-codigo.md` e o código em `src/`, com `npm test` e `npm run typecheck` passando.
+3. **Revisão do código:** `NNN-revisao.md` com veredito.
+
+Consequências:
+- Nada de push com teste vermelho em PR aberto: o trabalho em andamento fica local, ou em PR de rascunho (*draft*).
+- O ciclo de teste do próximo comportamento só entra no PR junto com o seu código e a sua revisão.
+- A lista de verificação está em `.github/pull_request_template.md`; o PR só é mergeado com a lista marcada.
+
 ## Regras comuns
 
 - Um teste por vez. Nada de escrever vários testes de uma vez.
