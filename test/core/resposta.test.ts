@@ -57,4 +57,16 @@ describe("Resposta", () => {
     expect(resultado.success).toBe(true);
     expect(resultado.data).toEqual(resposta);
   });
+
+  it("reconhece a opção escolhida mesmo com espaços nas pontas do opcaoId", () => {
+    const RespostaSchema = criarRespostaSchema(decisao);
+
+    const resultado = RespostaSchema.safeParse({
+      opcaoId: " b ",
+      motivo: "Vou precisar filtrar por data",
+    });
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.opcaoId).toBe("b");
+  });
 });
