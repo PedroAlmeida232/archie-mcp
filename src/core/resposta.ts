@@ -10,3 +10,5 @@ export function criarRespostaSchema(decisao: { opcoes: { id: string }[] }) {
     motivo: z.string().trim().min(1),
   });
 }
+
+export type Resposta = z.infer<ReturnType<typeof criarRespostaSchema>>;

@@ -1,0 +1,26 @@
+import { randomUUID } from "node:crypto";
+import type { Decisao } from "./core/decisao.js";
+import type { Resposta } from "./core/resposta.js";
+
+type Pendente = {
+  decisao: Decisao;
+  responder: (resposta: Resposta) => void;
+};
+
+export function criarStore() {
+  const pendentes = new Map<string, Pendente>();
+
+  return {
+    criar(decisao: Decisao): { id: string; resposta: Promise<Resposta> } {
+      const id = randomUUID();
+      const resposta = new Promise<Resposta>((responder) => {
+        pendentes.set(id, { decisao, responder });
+      });
+      return { id, resposta };
+    },
+
+    resolver(id: string, resposta: Resposta): void {
+      pendentes.get(id)?.responder(resposta);
+    },
+  };
+}
