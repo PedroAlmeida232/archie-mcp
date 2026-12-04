@@ -10,4 +10,39 @@ describe("Decisao", () => {
 
     expect(resultado.success).toBe(false);
   });
+
+  it("aceita uma decisão válida e mantém opções e trade-offs", () => {
+    const decisao = {
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite", descricao: "Banco embutido" },
+      ],
+      tradeoffs: [
+        {
+          opcaoId: "a",
+          vantagens: ["Simples de implementar"],
+          desvantagens: ["Sem consultas"],
+        },
+      ],
+    };
+
+    const resultado = DecisaoSchema.safeParse(decisao);
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data).toEqual(decisao);
+  });
+
+  it("aceita uma decisão sem trade-offs e assume lista vazia", () => {
+    const resultado = DecisaoSchema.safeParse({
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite" },
+      ],
+    });
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.tradeoffs).toEqual([]);
+  });
 });
