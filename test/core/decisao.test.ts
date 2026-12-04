@@ -45,4 +45,29 @@ describe("Decisao", () => {
     expect(resultado.success).toBe(true);
     expect(resultado.data?.tradeoffs).toEqual([]);
   });
+
+  it("rejeita uma decisão com pergunta vazia ou só com espaços", () => {
+    const opcoes = [
+      { id: "a", titulo: "Arquivo JSON" },
+      { id: "b", titulo: "SQLite" },
+    ];
+
+    const vazia = DecisaoSchema.safeParse({ pergunta: "", opcoes });
+    const emBranco = DecisaoSchema.safeParse({ pergunta: "   ", opcoes });
+
+    expect(vazia.success).toBe(false);
+    expect(emBranco.success).toBe(false);
+  });
+
+  it("rejeita uma decisão com ids de opção repetidos", () => {
+    const resultado = DecisaoSchema.safeParse({
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "a", titulo: "SQLite" },
+      ],
+    });
+
+    expect(resultado.success).toBe(false);
+  });
 });
