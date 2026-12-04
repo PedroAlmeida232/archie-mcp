@@ -2,8 +2,23 @@ import { z } from "zod";
 import { OpcaoSchema } from "./opcao.js";
 import { TradeOffSchema } from "./tradeoff.js";
 
-export const DecisaoSchema = z.object({
-  pergunta: z.string(),
-  opcoes: z.array(OpcaoSchema).min(2),
-  tradeoffs: z.array(TradeOffSchema),
-});
+export const DecisaoSchema = z
+  .object({
+    pergunta: z.string(),
+    opcoes: z.array(OpcaoSchema).min(2),
+    tradeoffs: z.array(TradeOffSchema),
+  })
+  .superRefine((decisao, ctx) => {
+    for (const opcao of decisao.opcoes) {
+      const temContra = decisao.tradeoffs.some(
+        (t) => t.opcaoId === opcao.id && t.desvantagens.length > 0,
+      );
+      if (!temContra) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["tradeoffs"],
+          message: `a opção "${opcao.id}" precisa de ao menos uma desvantagem`,
+        });
+      }
+    }
+  });

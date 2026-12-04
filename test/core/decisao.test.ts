@@ -44,4 +44,24 @@ describe("Decisao", () => {
     expect(resultado.success).toBe(true);
     expect(resultado.data).toEqual(decisao);
   });
+
+  it("rejeita uma decisão em que alguma opção não tem nenhuma desvantagem", () => {
+    const resultado = DecisaoSchema.safeParse({
+      pergunta: "Onde guardar as decisões?",
+      opcoes: [
+        { id: "a", titulo: "Arquivo JSON" },
+        { id: "b", titulo: "SQLite" },
+      ],
+      tradeoffs: [
+        {
+          opcaoId: "a",
+          vantagens: ["Fácil de ler e versionar"],
+          desvantagens: ["Consultas com filtro são manuais"],
+        },
+        { opcaoId: "b", vantagens: ["Consultas com SQL"] },
+      ],
+    });
+
+    expect(resultado.success).toBe(false);
+  });
 });
